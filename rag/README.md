@@ -170,3 +170,17 @@ with open("/content/road_damage_rag/vector_db/chunks.pkl", "rb") as f:
 Le prompt impose de répondre **uniquement à partir du contexte**, sans inventer, et d'indiquer explicitement quand l'information est absente.
 
 ---
+
+---
+
+## 8. Exécution locale sans Colab (Mac, Ollama)
+
+`local_server.py` reprend le même pipeline (chunks 800/100, BGE-M3, top-k 5, même prompt, Qwen2.5-7B en décodage déterministe) avec les modèles servis par Ollama. Il n'a besoin que de Python et numpy.
+
+```bash
+ollama pull bge-m3 && ollama pull qwen2.5:7b     # une seule fois (~6 Go)
+ollama serve                                       # terminal 1
+python3 rag/local_server.py --data ~/Downloads/data   # terminal 2, dossier des .txt
+```
+
+Puis dans `dashboard/.env.local` : `VITE_RAG_API_URL=http://127.0.0.1:8000`. L'index est mis en cache dans `rag/.cache/`.
