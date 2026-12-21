@@ -360,7 +360,7 @@ body,
 
 @media (max-width: 1280px) {
   .mn-dashboard { grid-template-columns: 1fr; }
-  .mn-assistant { position: static; }
+  .mn-assistant { position: static; min-height: 0; }
 }
 @media (max-width: 900px) {
   .mn-kpis { grid-template-columns: 1fr 1fr; }

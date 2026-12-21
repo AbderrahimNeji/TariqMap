@@ -1,6 +1,29 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { isRagConfigured } from '../../utils/ragClient';
+import { supabase } from '../../supabase';
 import { MAP_CONFIG } from '../../constants';
+
+// One HEAD request: no rows travel, and RLS may still hide them. A network or
+// DNS failure is what this catches, so the page does not claim a dead project.
+function useSupabaseStatus() {
+  const [status, setStatus] = useState('checking');
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from('observations')
+      .select('id', { head: true, count: 'exact' })
+      .then(({ error }) => {
+        if (alive) setStatus(error ? 'down' : 'ok');
+      })
+      .catch(() => {
+        if (alive) setStatus('down');
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return status;
+}
 
 function Row({ label, children }) {
   return (
@@ -13,6 +36,7 @@ function Row({ label, children }) {
 
 export function SettingsView({ lang, onToggleLang, currentUser, isAuthorityUser, onOpenLogin, onLogout }) {
   const rag = isRagConfigured();
+  const db = useSupabaseStatus();
   const fr = lang === 'fr';
   return (
     <div className="mn-settings">
@@ -44,7 +68,13 @@ export function SettingsView({ lang, onToggleLang, currentUser, isAuthorityUser,
       <section className="mn-card">
         <h3 className="mn-card-title">{fr ? 'Services connectés' : 'Connected services'}</h3>
         <Row label="Supabase (PostgreSQL, PostgREST, Storage)">
-          <span className="mn-pill-ok">{fr ? 'Configuré' : 'Configured'}</span>
+          {db === 'checking' && <span>{fr ? 'Vérification…' : 'Checking…'}</span>}
+          {db === 'ok' && <span className="mn-pill-ok">{fr ? 'Connecté' : 'Connected'}</span>}
+          {db === 'down' && (
+            <span className="mn-pill-off">
+              {fr ? 'Injoignable (vérifier VITE_SUPABASE_URL)' : 'Unreachable (check VITE_SUPABASE_URL)'}
+            </span>
+          )}
         </Row>
         <Row label={fr ? 'Assistant documentaire (RAG)' : 'Document assistant (RAG)'}>
           {rag ? (

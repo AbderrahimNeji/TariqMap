@@ -51,7 +51,14 @@ function IncidentMap({ incidents }) {
 
   useEffect(() => {
     if (!hostRef.current || mapRef.current) return undefined;
-    const map = L.map(hostRef.current, { zoomControl: true, attributionControl: true, zoomSnap: 0.25 });
+    // The wheel scrolls the page, not the map: this map sits in a scrolling
+    // overview. The +/- buttons still zoom, and Cartographie is the full map.
+    const map = L.map(hostRef.current, {
+      zoomControl: true,
+      attributionControl: true,
+      zoomSnap: 0.25,
+      scrollWheelZoom: false,
+    });
     L.tileLayer(MAP_CONFIG.tileUrl, {
       attribution: MAP_CONFIG.tileAttribution,
       maxZoom: MAP_CONFIG.maxZoom,
