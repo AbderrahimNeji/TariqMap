@@ -504,3 +504,16 @@ tbody tr:hover {
     margin: 0;
   }
 }
+
+/* Sidebar: secondary group under the main menu */
+.tm-sidebar-group-label {
+  margin: 18px 14px 6px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.tm-sidebar-list-secondary .tm-sidebar-link {
+  font-size: 0.8rem;
+}

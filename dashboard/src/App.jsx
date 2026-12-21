@@ -53,7 +53,9 @@ import { computeAllCorridorRisks } from './utils/roadSegmentRisk';
 import { REFERENCE_CORRIDORS } from './utils/tunisiaGeo';
 import { haversineDistanceMeters } from './utils/clustering';
 import { MinistryOverview } from './components/MinistryOverview';
-import { TechnicalRecommendation } from './components/TechnicalRecommendation';
+import { TableauDeBord } from './components/ministry/TableauDeBord';
+import { AssistantPanel } from './components/ministry/AssistantPanel';
+import { SettingsView } from './components/ministry/SettingsView';
 import { displayClassCode } from './utils/classCodes';
 import { filterValidClusters } from './utils/mapValidation';
 import { THEME_STORAGE_KEY } from './utils/theme';
@@ -459,12 +461,7 @@ export default function App() {
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       question: buildTechnicalQuestion(safe, langRef.current),
     });
-    window.requestAnimationFrame(() => {
-      document.getElementById('recommandation-technique')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    });
+    setActiveNavTab('assistant');
   };
 
   const t = I18N[lang] || I18N.fr;
@@ -1449,7 +1446,8 @@ export default function App() {
     }
   }
 
-  const isMapVisible = activeNavTab === 'overview' || activeNavTab === 'gis_map';
+  const isMapVisible = activeNavTab === 'gis_map';
+  const showFilterBar = isAuthorityUser && ['action_center', 'gis_map', 'reports', 'road_segments', 'analytics', 'data_quality', 'audit'].includes(activeNavTab);
 
   return (
     <DashboardShell
@@ -1478,7 +1476,7 @@ export default function App() {
       onToggleLang={() => setLang((prev) => (prev === 'fr' ? 'en' : 'fr'))}
     >
 
-      {isAuthorityUser && (
+      {showFilterBar && (
       <GlobalFilterBar
         filters={filters}
         onChange={setFilters}
@@ -1500,61 +1498,39 @@ export default function App() {
       />
       )}
 
-      {activeNavTab === 'overview' && !isAuthorityUser && (
-        <section className="section-intro">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 800 }}>
-            {lang === 'fr' ? 'Situation publique' : 'Public situation'}
-          </h2>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-            {lang === 'fr'
-              ? 'Totaux nationaux et mailles d\'environ 1 km. Les dossiers individuels restent réservés aux comptes autorisés.'
-              : 'National totals and roughly 1 km cells. Individual cases stay with authorized accounts.'}
-          </p>
-          {!loading && !error && (
-            <p style={{ marginTop: '8px' }}>
-              {(publicSummary || []).length === 0
-                ? (lang === 'fr' ? 'Aucun total public pour le moment.' : 'No public totals yet.')
-                : (publicSummary || []).map((row) => (
-                    `${row.anomaly_type || '—'} · ${row.priority_band || '—'} · ${Number(row.open_count) || 0} ${lang === 'fr' ? 'ouverts' : 'open'} · ${Number(row.repaired_count) || 0} ${lang === 'fr' ? 'réparés' : 'repaired'}`
-                  )).join(' · ')}
-            </p>
-          )}
-        </section>
+      {/* ── Tableau de bord (Ministère de l'Équipement) ── */}
+      {activeNavTab === 'overview' && (
+        <TableauDeBord
+          observations={isAuthorityUser ? observations : []}
+          onOpenIncidents={() => setActiveNavTab(isAuthorityUser ? 'action_center' : 'gis_map')}
+          onOpenReports={() => setActiveNavTab('reports')}
+          onOpenMap={() => {
+            setActiveNavTab('gis_map');
+            setTimeout(() => mapInstanceRef.current?.invalidateSize(), 150);
+          }}
+          onOpenObservation={(obs) => obs?.id && openObservation(obs.id)}
+        />
       )}
 
-      {/* ── Tab 1: Executive Overview ── */}
-      {activeNavTab === 'overview' && isAuthorityUser && (
-        <>
-          <ExecutiveKpiGrid
-            kpis={executiveKpis}
-            loading={loading && observations.length === 0}
-            lang={lang}
-            onSelectQueue={(queueKey) => {
-              if (queueKey) {
-                setActiveActionQueue(queueKey === 'all' ? 'critical' : queueKey);
-                setActiveNavTab('action_center');
-              }
-            }}
-          />
+      {/* ── Assistant IA (RAG) ── */}
+      {activeNavTab === 'assistant' && (
+        <AssistantPanel
+          full
+          initialQuestion={ragRequest}
+          onOpenReports={() => setActiveNavTab('reports')}
+        />
+      )}
 
-          <MinistryOverview
-            overview={ministry}
-            lang={lang}
-            period={period}
-            onPeriodChange={setPeriod}
-            loading={loading && observations.length === 0}
-            error={error}
-            onRetry={loadData}
-            onOpenObservation={openObservation}
-            onAskObservation={(item) => askObservationRef.current(item)}
-          />
-
-          <TechnicalRecommendation
-            lang={lang}
-            selection={ragSelection}
-            request={ragRequest}
-          />
-        </>
+      {/* ── Paramètres ── */}
+      {activeNavTab === 'settings' && (
+        <SettingsView
+          lang={lang}
+          onToggleLang={() => setLang((prev) => (prev === 'fr' ? 'en' : 'fr'))}
+          currentUser={currentUser}
+          isAuthorityUser={isAuthorityUser}
+          onOpenLogin={() => setShowLoginModal(true)}
+          onLogout={handleLogout}
+        />
       )}
 
       {/* ── Tab 2: Operations Action Center ── */}
@@ -1614,6 +1590,33 @@ export default function App() {
       )}
 
       {/* ── Tab 7: Reports & Exports ── */}
+      {activeNavTab === 'reports' && isAuthorityUser && (
+        <>
+          <ExecutiveKpiGrid
+            kpis={executiveKpis}
+            loading={loading && observations.length === 0}
+            lang={lang}
+            onSelectQueue={(queueKey) => {
+              if (queueKey) {
+                setActiveActionQueue(queueKey === 'all' ? 'critical' : queueKey);
+                setActiveNavTab('action_center');
+              }
+            }}
+          />
+          <MinistryOverview
+            overview={ministry}
+            lang={lang}
+            period={period}
+            onPeriodChange={setPeriod}
+            loading={loading && observations.length === 0}
+            error={error}
+            onRetry={loadData}
+            onOpenObservation={openObservation}
+            onAskObservation={(item) => askObservationRef.current(item)}
+          />
+        </>
+      )}
+
       {activeNavTab === 'reports' && (
         <ReportsExportsView
           filteredObservations={isAuthorityUser ? filteredObservations : []}

@@ -32,19 +32,31 @@ export function Topbar({
 }) {
   const titles = {
     overview: {
-      fr: 'Vue d’ensemble',
-      en: 'Executive Overview',
-      contextFr: 'Priorité, files de travail et recommandation technique',
-      contextEn: 'Priority, work queues, and technical recommendation',
+      fr: 'Suivi des incidents de dégradation routière',
+      en: 'Road damage incident monitoring',
+      contextFr: 'Des données fiables pour des décisions éclairées',
+      contextEn: 'Reliable data for informed decisions',
+    },
+    assistant: {
+      fr: 'Assistant IA',
+      en: 'AI Assistant',
+      contextFr: 'Questions sur les pathologies routières, réponses sourcées',
+      contextEn: 'Questions on road pathologies, sourced answers',
+    },
+    settings: {
+      fr: 'Paramètres',
+      en: 'Settings',
+      contextFr: 'Langue, connexion et services',
+      contextEn: 'Language, account and services',
     },
     action_center: {
-      fr: 'Centre d’opérations',
-      en: 'Operations Action Center',
+      fr: 'Incidents',
+      en: 'Incidents',
       contextFr: 'Validation, affectation et clôture des signalements',
       contextEn: 'Validate, assign, and close observations',
     },
     gis_map: {
-      fr: 'Carte SIG & Dégradations',
+      fr: 'Cartographie',
       en: 'Geographic Intelligence & GIS',
       contextFr: 'Agrégats routiers et preuves photo',
       contextEn: 'Road clusters and photo evidence',
@@ -68,7 +80,7 @@ export function Topbar({
       contextEn: 'Coverage, GPS, and model limits',
     },
     reports: {
-      fr: 'Rapports & exports',
+      fr: 'Rapports & Synthèses',
       en: 'Official Reports & Exports',
       contextFr: 'Exports du filtre courant',
       contextEn: 'Exports of the current filter',

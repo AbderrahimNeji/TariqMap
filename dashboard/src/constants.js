@@ -1,5 +1,9 @@
 // TariqMap Authority Dashboard Constants & Translations
 
+// Pin colours match the mobile app (report, table 4.1): D00 orange, D10 yellow,
+// D20 magenta, D40 red. An observation without a class stays teal.
+export const UNKNOWN_CLASS_COLOR = '#14B8A6';
+
 // Stored RDD-style codes only. Common names are not verified and are not shown.
 export const DAMAGE_CLASSES = {
   D40: {
@@ -10,20 +14,20 @@ export const DAMAGE_CLASSES = {
   },
   D20: {
     code: 'D20',
-    color: '#F97316',
-    bgLight: 'rgba(249, 115, 22, 0.15)',
+    color: '#D946EF',
+    bgLight: 'rgba(217, 70, 239, 0.15)',
     weight: 0.9,
   },
   D00: {
     code: 'D00',
-    color: '#3B82F6',
-    bgLight: 'rgba(59, 130, 246, 0.15)',
+    color: '#F97316',
+    bgLight: 'rgba(249, 115, 22, 0.15)',
     weight: 0.7,
   },
   D10: {
     code: 'D10',
-    color: '#10B981',
-    bgLight: 'rgba(16, 185, 129, 0.15)',
+    color: '#EAB308',
+    bgLight: 'rgba(234, 179, 8, 0.15)',
     weight: 0.7,
   },
 };
